@@ -12,6 +12,11 @@ struct SettingsView: View {
     
     var body: some View {
         TabView {
+            CalendarAccountsView()
+                .tabItem {
+                    Label("Calendars", systemImage: "calendar")
+                }
+            
             GeneralSettingsView(viewModel: viewModel)
                 .tabItem {
                     Label("General", systemImage: "gear")
@@ -27,7 +32,7 @@ struct SettingsView: View {
                     Label("Quick Links", systemImage: "link")
                 }
         }
-        .frame(width: 500, height: 400)
+        .frame(width: 600, height: 500)
     }
 }
 

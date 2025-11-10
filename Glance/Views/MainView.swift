@@ -40,19 +40,12 @@ struct MainView: View {
                                     .padding(.horizontal)
                                 
                                 VStack(spacing: 8) {
-                                    Button("Open System Settings") {
-                                        // Open System Settings to Calendar permissions
-                                        if #available(macOS 13.0, *) {
-                                            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")!)
-                                        } else {
-                                            NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Calendars")!)
-                                        }
-                                    }
-                                    .buttonStyle(.borderedProminent)
-                                    .controlSize(.small)
+                                    Text("Please connect your calendar account in Settings")
+                                        .font(.caption)
+                                        .foregroundColor(.secondary)
                                     
-                                    Button("Try Again") {
-                                        eventViewModel.requestCalendarAccess()
+                                    Button("Refresh") {
+                                        eventViewModel.loadEvents()
                                     }
                                     .buttonStyle(.bordered)
                                     .controlSize(.small)
@@ -89,8 +82,8 @@ struct MainView: View {
 #Preview {
     let viewModel = EventViewModel()
     viewModel.events = [
-        Event(id: "1", title: "Team Standup", startDate: Date().addingTimeInterval(300), endDate: Date().addingTimeInterval(900), location: "Conference Room A", url: URL(string: "https://zoom.us/j/123456"), attendees: 8, isPinned: false),
-        Event(id: "2", title: "Project Review", startDate: Date().addingTimeInterval(3600), endDate: Date().addingTimeInterval(7200), location: nil, url: nil, attendees: 5, isPinned: false),
+        Event(id: "1", title: "Team Standup", startDate: Date().addingTimeInterval(300), endDate: Date().addingTimeInterval(900), location: "Conference Room A", url: URL(string: "https://zoom.us/j/123456"), attendees: 8, isPinned: false, isAutoJoined: false, description: nil),
+        Event(id: "2", title: "Project Review", startDate: Date().addingTimeInterval(3600), endDate: Date().addingTimeInterval(7200), location: nil, url: nil, attendees: 5, isPinned: false, isAutoJoined: false, description: nil),
     ]
     viewModel.pinnedLinks = [
         PinnedLink(id: UUID(), name: "Daily Standup", url: "https://zoom.us/j/123456", icon: "🎯"),

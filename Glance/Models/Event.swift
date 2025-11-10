@@ -16,6 +16,8 @@ struct Event: Identifiable, Equatable {
     let url: URL?
     let attendees: Int
     var isPinned: Bool
+    var isAutoJoined: Bool
+    let description: String?
     
     var status: EventStatus {
         let now = Date()

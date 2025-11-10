@@ -36,6 +36,9 @@ struct PinnedLinksSection: View {
                     ForEach(eventViewModel.pinnedLinks) { link in
                         PinnedLinkRow(link: link)
                     }
+                    .onMove { source, destination in
+                        eventViewModel.movePinnedLink(from: source, to: destination)
+                    }
                 }
                 .padding([.horizontal, .bottom])
             }

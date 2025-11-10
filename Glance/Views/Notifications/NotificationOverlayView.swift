@@ -112,7 +112,9 @@ struct NotificationOverlayView: View {
         location: "Conference Room A",
         url: URL(string: "https://zoom.us/j/123456"),
         attendees: 8,
-        isPinned: false
+        isPinned: false,
+        isAutoJoined: false,
+        description: nil
     )
     
     return NotificationOverlayView(

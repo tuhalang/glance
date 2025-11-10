@@ -9,6 +9,7 @@ import SwiftUI
 
 struct EventCard: View {
     let event: Event
+    @EnvironmentObject var eventViewModel: EventViewModel
     @State private var isHovered = false
     
     var body: some View {
@@ -37,9 +38,26 @@ struct EventCard: View {
                 .foregroundColor(.primary)
                 .lineLimit(2)
             
+            // Description (if available)
+            if let description = event.description, !description.isEmpty {
+                Text(description)
+                    .font(.system(size: 12))
+                    .foregroundColor(.secondary)
+                    .lineLimit(3)
+                    .padding(.top, 2)
+            }
+            
             VStack(alignment: .leading, spacing: 6) {
                 if let url = event.url {
-                    MetaRow(icon: "video.fill", text: url.absoluteString, isLink: true, url: url)
+                    MetaRow(
+                        icon: "video.fill",
+                        text: url.absoluteString,
+                        isLink: true,
+                        url: url,
+                        onPin: {
+                            pinEventLink()
+                        }
+                    )
                 }
                 
                 if let location = event.location {
@@ -65,11 +83,18 @@ struct EventCard: View {
         .onHover { hovering in
             isHovered = hovering
         }
+        .contextMenu {
+            EventContextMenu(event: event)
+                .environmentObject(eventViewModel)
+        }
     }
     
     private var timeString: String {
         let formatter = DateFormatter()
         formatter.timeStyle = .short
+        formatter.dateStyle = .none
+        formatter.timeZone = TimeZone.current // Ensure local timezone
+        formatter.locale = Locale.current // Use current locale for 12/24 hour format
         return "\(formatter.string(from: event.startDate)) - \(formatter.string(from: event.endDate))"
     }
     
@@ -93,6 +118,28 @@ struct EventCard: View {
         default: return .clear
         }
     }
+    
+    private func pinEventLink() {
+        guard let url = event.url else { return }
+        
+        // Check if this URL is already pinned
+        let urlString = url.absoluteString
+        if eventViewModel.pinnedLinks.contains(where: { $0.url == urlString }) {
+            // Already pinned - could show feedback here if needed
+            return
+        }
+        
+        // Create a pinned link from the event
+        let pinnedLink = PinnedLink(
+            id: UUID(),
+            name: event.title,
+            url: urlString,
+            icon: "📌"
+        )
+        
+        // Add to pinned links
+        eventViewModel.addPinnedLink(pinnedLink)
+    }
 }
 
 #Preview {
@@ -104,7 +151,9 @@ struct EventCard: View {
         location: "Conference Room A",
         url: URL(string: "https://zoom.us/j/123456"),
         attendees: 8,
-        isPinned: false
+        isPinned: false,
+        isAutoJoined: false,
+        description: "Daily sync meeting to discuss progress and blockers"
     )
     
     return EventCard(event: sampleEvent)

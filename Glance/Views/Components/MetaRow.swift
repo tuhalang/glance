@@ -12,6 +12,7 @@ struct MetaRow: View {
     let text: String
     var isLink: Bool = false
     var url: URL?
+    var onPin: (() -> Void)? = nil
     
     var body: some View {
         HStack(spacing: 6) {
@@ -28,16 +29,19 @@ struct MetaRow: View {
                 }
                 .buttonStyle(PlainButtonStyle())
                 
-                Button(action: { copyToClipboard(text) }) {
-                    Text("Copy")
-                        .font(.system(size: 10, weight: .semibold))
-                        .foregroundColor(.blue)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 2)
-                        .background(Color.blue.opacity(0.1))
-                        .cornerRadius(4)
+                if let onPin = onPin {
+                    Button(action: onPin) {
+                        Image(systemName: "pin.fill")
+                            .font(.system(size: 10))
+                            .foregroundColor(.blue)
+                            .padding(.horizontal, 6)
+                            .padding(.vertical, 2)
+                            .background(Color.blue.opacity(0.1))
+                            .cornerRadius(4)
+                    }
+                    .buttonStyle(PlainButtonStyle())
+                    .help("Pin this link")
                 }
-                .buttonStyle(PlainButtonStyle())
             } else {
                 Text(text)
                     .font(.system(size: 12))
@@ -46,18 +50,19 @@ struct MetaRow: View {
             }
         }
     }
-    
-    private func copyToClipboard(_ text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
-    }
 }
 
 #Preview {
     VStack(spacing: 16) {
         MetaRow(icon: "mappin.circle.fill", text: "Conference Room A")
         MetaRow(icon: "person.2.fill", text: "8 attendees")
-        MetaRow(icon: "video.fill", text: "https://zoom.us/j/123456", isLink: true, url: URL(string: "https://zoom.us/j/123456"))
+        MetaRow(
+            icon: "video.fill",
+            text: "https://zoom.us/j/123456",
+            isLink: true,
+            url: URL(string: "https://zoom.us/j/123456"),
+            onPin: { print("Pin clicked") }
+        )
     }
     .padding()
 }
